@@ -3,6 +3,34 @@
 This is a preview. Compilation, package checks and live-host testing are separate
 levels of evidence; none is a claim that every host configuration is supported.
 
+## Copy/paste follow-up — 2026-12-01
+
+A renewed user report of groups failing to copy/paste or move remains **unresolved**:
+the reported case has not been reproduced in disposable definitions. No runtime
+patch was made solely on the strength of passing fixtures.
+
+The native event suite now adds **216 checks per host** on the installed private
+alpha.9.4 assemblies in Mac Rhino 8 and Rhino 9: 24 combinations of named/unnamed,
+Margin/native rendering, Box/Blob/Rectangles outlines and same/cross-definition
+paste. It drives complete canvas mouse-down/move/up sequences, copying only what
+the frame click selected. It verifies both members are copied, new membership is
+independent, dragging moves each member once, originals stay still, move undo
+restores positions, and paste undo/redo restores the complete group. The previous
+movement helper manually propagated selection before dragging; that narrower
+check alone is insufficient evidence for this report.
+
+A negative control removes Margin's canvas observers and the new test fails at
+the first complete-group selection assertion. This demonstrates regression-test
+sensitivity; it is not a reproduction of the user's current session. Rhino 9
+uses isolated candidate assembly state and a disposable native canvas, without
+changing the working document or production runtime subscriptions.
+
+Actual keyboard Copy/Paste in the disposable Rhino 8 window created two distinct
+groups, each with both members. Physical mouse-drag completion remains unverified:
+the computer-use drag tool returned `noWindowsAvailable`. Exact on-screen Rhino 9
+reproduction also remains pending. Local evidence is under
+`artifacts/paste-drag-followup/`.
+
 ## Editable group titles — 2026-12-01
 
 Private candidate **0.5.0-alpha.9.4** lets a native rename reveal a previously hidden

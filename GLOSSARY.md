@@ -17,7 +17,7 @@ The way a group's name is displayed using uppercase, lowercase or other capitali
 A duplicate of an existing group that retains its appearance and can be edited independently of the original.
 
 **Ordinary group**:
-A native group with no saved Margin appearance, either on the group or in older definition metadata. On first attachment of an opened definition, it adopts explicitly saved local group defaults; without that saved choice it retains its native appearance.
+A native group with no saved Margin appearance, either on the group or in older definition metadata. On first attachment of an opened definition, a visible ordinary group adopts explicitly saved local group defaults; without that saved choice it retains its native appearance. Fully transparent ordinary groups retain native rendering so author-created component labels do not acquire a visible frame.
 
 **Saved group defaults**:
 The complete fill, opacity, design and title appearance explicitly saved on this computer. They apply to ordinary groups in newly attached definitions and eligible new groups, without changing groups already initialized by Margin.

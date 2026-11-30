@@ -18,10 +18,11 @@ Describe validation by operating system and Grasshopper host. Builds without int
 
 ## Opened-file defaults and shared appearance rules — 2026-11-27
 
-On first opening or attachment, ordinary groups without saved Margin appearance
+On first opening or attachment, visible ordinary groups without saved Margin appearance
 adopt the user's explicitly saved defaults, including title visibility. Existing
 portable or legacy Margin styles remain unchanged, including unreadable nonempty
 metadata. Names, native outlines, membership and component data remain intact.
+Fully transparent ordinary groups retain native rendering so annotation labels stay transparent.
 Without explicitly saved group defaults, keep the author's native appearance.
 
 Initialization is once per group in the current document encounter. Changing

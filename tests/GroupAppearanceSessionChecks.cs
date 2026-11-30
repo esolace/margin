@@ -43,6 +43,19 @@ static class GroupAppearanceSessionChecks
             }, () => { });
             check(opened?.AppliedStyle == expected && GroupStyle.Parse(opened.Metadata) == expected,
                 "already-open ordinary groups adopt complete saved defaults before their first copy");
+            var transparent = new GroupStyle("#64964B", 0);
+            var label = session.Initialize(document, "transparent-label", "", "", () => transparent, GroupInitialization.OpenedDocument);
+            check(label.AppliedStyle is null && GroupStyle.Parse(label.Metadata) is { Fill: "#64964B", Opacity: 0, Designed: false },
+                "opened transparent label groups retain native rendering instead of acquiring visible defaults");
+            var transparentCopy = session.Initialize(new object(), "label-copy", label.Metadata, "", () => transparent, GroupInitialization.OpenedDocument);
+            check(transparentCopy.AppliedStyle is null && GroupStyle.Parse(transparentCopy.Metadata) is { Opacity: 0, Designed: false },
+                "transparent label appearance travels with copies into another definition");
+            var faint = session.Initialize(document, "faint-group", "", "", () => transparent with { Opacity = 0.4 }, GroupInitialization.OpenedDocument);
+            check(faint.AppliedStyle == expected, "faint but visible ordinary groups still adopt saved defaults");
+            var styledTransparent = JsonSerializer.Serialize(transparent with { Appearance = new() { BorderWidth = 3 } });
+            var protectedTransparent = session.Initialize(document, "styled-transparent", styledTransparent, "", () => transparent, GroupInitialization.OpenedDocument);
+            check(protectedTransparent.Metadata == styledTransparent && protectedTransparent.AppliedStyle is null,
+                "intentional saved Margin styling on transparent groups remains unchanged");
             var nativeCommand = session.Initialize(document, "new", "", "", () => native, GroupInitialization.CreatedGroup);
             check(nativeCommand.AppliedStyle == expected,
                 "a newly created native group uses the same complete saved defaults");

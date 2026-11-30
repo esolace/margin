@@ -80,6 +80,14 @@ public sealed class GroupAppearanceSession
             state.Observed.TryGetValue(id, out var observed) && observed.Generation == generation && observed.Metadata == saved;
         if (initialization == GroupInitialization.CreatedGroup) state.Observed.Remove(id);
         if (saved.Length > 0 && !observedCreation) return new(saved, null);
+        if (first && initialization == GroupInitialization.OpenedDocument)
+        {
+            var native = nativeStyle();
+            // Authors also use invisible native groups as component labels.
+            // Keep their native drawing: zero fill alone still allows a Margin frame.
+            if (native.Opacity == 0)
+                return new(JsonSerializer.Serialize(native with { Designed = false }), null);
+        }
         if ((first || observedCreation) && HasSavedDefaults && initialization != GroupInitialization.Observed)
             return new(JsonSerializer.Serialize(Defaults), Defaults);
         if (first && initialization == GroupInitialization.AddedWithDefaultColour)

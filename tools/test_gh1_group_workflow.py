@@ -452,13 +452,14 @@ def verify_opened_file(Groups, GroupStyle, check, use_group_colour=True):
             author = GH_Document(); docs.append(author)
             members = []
             groups = []
-            for index, name in enumerate(('Ordinary', 'Custom', 'Legacy', 'Corrupt portable', 'Corrupt legacy', 'Portable wins')):
+            for index, name in enumerate(('Ordinary', 'Custom', 'Legacy', 'Corrupt portable', 'Corrupt legacy', 'Portable wins', 'Transparent label')):
                 member = Param_Curve(); member.CreateAttributes(); member.NickName = 'Member ' + name
                 member.Attributes.Pivot = PointF(100 + index * 160, 200)
                 author.AddObject(member, False); members.append(member)
                 group = GH_Group(); group.NickName = name; group.Border = GH_GroupBorder.Blob
                 group.Colour = Color.FromArgb(204, 17, 119, 85)
                 group.AddObject(member.InstanceGuid); author.AddObject(group, False); groups.append(group)
+            groups[-1].Colour = Color.FromArgb(0, 100, 150, 75)
             custom = json.dumps({'Fill':'#117755','Opacity':80,'Designed':True,
                 'Appearance':{'Text':'#FFCC44','TitleSize':26,'ShowTitle':True,'TitleCase':'Uppercase'}})
             legacy = json.dumps({'Fill':'#117755','Opacity':80,'Designed':False,
@@ -484,6 +485,9 @@ def verify_opened_file(Groups, GroupStyle, check, use_group_colour=True):
             Groups.Attach(opened)
             expected = Groups.Defaults if use_group_colour else native
             check(Groups.Style(ordinary).Equals(expected), 'opened ordinary group ' + ('adopts complete saved defaults' if use_group_colour else 'preserves native appearance without saved defaults'))
+            transparent = loaded['Transparent label']
+            check(transparent.Colour.A == 0 and Groups.Style(transparent).Opacity == 0 and not Groups.Style(transparent).Designed,
+                  'opened transparent label keeps native rendering and zero opacity regardless of saved defaults')
             check(identity(opened) == before and all(g.Border == GH_GroupBorder.Blob and list(g.ObjectIDs) == membership[name] for name,g in loaded.items()),
                   'opening preserves identities, supplied names, selection, membership and native outlines')
             check(Groups.Style(loaded['Custom']).Equals(GroupStyle.Parse(custom)) and Groups.Style(loaded['Legacy']).Equals(GroupStyle.Parse(legacy))
@@ -502,6 +506,10 @@ def verify_opened_file(Groups, GroupStyle, check, use_group_colour=True):
                 copied = next(g for g in destination.Objects if isinstance(g, GH_Group) and g.NickName == 'Ordinary')
                 check(Groups.Style(copied).Equals(adopted) and copied.InstanceGuid != ordinary.InstanceGuid
                       and copied.ObjectIDs[0] != ordinary.ObjectIDs[0], 'first native copy under newer defaults retains adopted appearance and remaps members')
+                label_copy = next(g for g in destination.Objects if isinstance(g, GH_Group) and g.NickName == 'Transparent label')
+                check(label_copy.Colour.A == 0 and not Groups.Style(label_copy).Designed
+                      and label_copy.ObjectIDs[0] != transparent.ObjectIDs[0],
+                      'transparent label copy keeps its appearance and has independent members')
                 snapshot = Groups.Snapshot(destination); entry = next(e for e in snapshot.Items if e.Id == str(copied.InstanceGuid))
                 Groups.BeginEdit(destination, snapshot.Document, entry.Id, entry.Revision).Save('Independent adopted copy', GroupStyle.Parse(custom))
                 check(ordinary.NickName == 'Ordinary' and Groups.Style(ordinary).Equals(adopted), 'editing the adopted copy leaves its source intact')
@@ -512,6 +520,9 @@ def verify_opened_file(Groups, GroupStyle, check, use_group_colour=True):
                 reopened = read_file(saved_path); Groups.Attach(reopened)
                 saved = next(g for g in reopened.Objects if isinstance(g, GH_Group) and g.NickName == 'Ordinary')
                 check(Groups.Style(saved).Equals(adopted), 'adopted appearance survives native save and reopen under newer defaults')
+                label_reopened = next(g for g in reopened.Objects if isinstance(g, GH_Group) and g.NickName == 'Transparent label')
+                check(label_reopened.Colour.A == 0 and not Groups.Style(label_reopened).Designed,
+                      'transparent labels survive saving and reopening under different defaults')
                 ungroup = clr.GetClrType(GH_Group).GetMethod('Menu_Ungroup', flags)
                 ordinary_id = ordinary.InstanceGuid
                 ungroup.Invoke(ordinary, System.Array[System.Object]([None, System.EventArgs.Empty]))

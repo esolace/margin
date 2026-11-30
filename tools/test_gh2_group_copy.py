@@ -194,6 +194,10 @@ def verify_workflows():
                     corrupt = group_objects(stock, "Corrupt", number(stock, "Corrupt member", 500, 100))
                     custom.CustomValues.Set("Margin.GroupStyle", json.dumps(dict(Fill="#217658", Opacity=43, Designed=True,
                         Appearance=dict(Text="#DEEAC2", Heading="Plain", TitleCase="Lowercase"))))
+                    transparent = group_objects(stock, "Transparent Margin style", number(stock, "Transparent member", 700, 100))
+                    transparent_style = style("#217658", 0, BorderWidth=3, ShowTitle=True)
+                    transparent.CustomValues.Set("Margin.GroupStyle", json.dumps(dict(Fill="#217658", Opacity=0, Designed=True,
+                        Appearance=dict(BorderWidth=3, ShowTitle=True))))
                     unreadable = "{future-or-corrupt-appearance"
                     corrupt.CustomValues.Set("Margin.GroupStyle", unreadable)
                     stock_file = folder / ("Existing native group-" + str(saved_defaults) + ".ghz")
@@ -213,6 +217,7 @@ def verify_workflows():
                     adopted = opening_default if saved_defaults else native
                     check_group(existing, "Existing group", adopted)
                     check_group(loaded["Custom"], "Custom", accent)
+                    check_group(loaded["Transparent Margin style"], "Transparent Margin style", transparent_style)
                     assert loaded["Corrupt"].CustomValues.Get("Margin.GroupStyle", "") == unreadable, "Unreadable existing appearance was overwritten"
                     assert before == [(o.InstanceId, o.UserName, o.Selection) for o in existing_file.Objects.Forwards], "Open changed native identities, names or selection"
                     assert all(list(g.ContentIds) == content[name] for name,g in loaded.items()), "Open changed membership"
@@ -231,6 +236,8 @@ def verify_workflows():
                         pasted = paste(first_copy)
                         copied = next(g for g in pasted if isinstance(g, GroupObject) and g.UserName == "Existing group")
                         check_group(copied, "Existing group", adopted)
+                        transparent_copy = next(g for g in pasted if isinstance(g, GroupObject) and g.UserName == "Transparent Margin style")
+                        check_group(transparent_copy, "Transparent Margin style", transparent_style)
                         assert copied.InstanceId != existing.InstanceId and set(copied.ContentIds).isdisjoint(existing.ContentIds), "First copy failed to remap group membership"
                         edit(first_copy, copied, "Independent copy", primary)
                         check_group(existing, "Existing group", adopted)
@@ -244,6 +251,8 @@ def verify_workflows():
                         call(groups, "Attach", reopened_copy)
                         restored = next(g for g in reopened_copy.Objects.Groups if g.UserName == "Existing group")
                         check_group(restored, "Existing group", adopted)
+                        transparent_reopened = next(g for g in reopened_copy.Objects.Groups if g.UserName == "Transparent Margin style")
+                        check_group(transparent_reopened, "Transparent Margin style", transparent_style)
                     assert stock_file.read_bytes() == disk, "Opening wrote the authors source file"
 
     return dict(adapterMvid=str(adapter.ManifestModule.ModuleVersionId),

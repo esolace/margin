@@ -68,9 +68,12 @@ public sealed class GroupAppearanceSession
     public static string Read(string portable, string legacy) => portable.Length > 0 ? portable : legacy;
 
     public GroupInitializationResult Initialize(object document, string id, string portable, string legacy,
-        Func<GroupStyle> nativeStyle, GroupInitialization initialization)
+        Func<GroupStyle> nativeStyle, GroupInitialization initialization, string? name = null)
     {
         RequireReady();
+        GroupStyle BindTitle(GroupStyle style) => name is not null && !style.Appearance.ShowTitle && style.HiddenTitleForName is null
+            ? style.WithTitlePreference(name) : style;
+        string Serialize(GroupStyle style) => JsonSerializer.Serialize(BindTitle(style));
         var state = documents.GetOrCreateValue(document);
         var first = state.Initialized.Add(id);
         var saved = Read(portable, legacy);
@@ -79,24 +82,34 @@ public sealed class GroupAppearanceSession
         var observedCreation = initialization == GroupInitialization.CreatedGroup && legacy.Length == 0 &&
             state.Observed.TryGetValue(id, out var observed) && observed.Generation == generation && observed.Metadata == saved;
         if (initialization == GroupInitialization.CreatedGroup) state.Observed.Remove(id);
-        if (saved.Length > 0 && !observedCreation) return new(saved, null);
+        if (saved.Length > 0 && !observedCreation)
+        {
+            var old = first && name is not null ? GroupStyle.Parse(saved) : null;
+            if (old is not null && BindTitle(old) != old)
+            {
+                var stored = System.Text.Json.Nodes.JsonNode.Parse(saved)!.AsObject();
+                stored[nameof(GroupStyle.HiddenTitleForName)] = name;
+                return new(stored.ToJsonString(), null);
+            }
+            return new(saved, null);
+        }
         if (first && initialization == GroupInitialization.OpenedDocument)
         {
             var native = nativeStyle();
             // Authors also use invisible native groups as component labels.
             // Keep their native drawing: zero fill alone still allows a Margin frame.
             if (native.Opacity == 0)
-                return new(JsonSerializer.Serialize(native with { Designed = false }), null);
+                return new(Serialize(native with { Designed = false }), null);
         }
         if ((first || observedCreation) && HasSavedDefaults && initialization != GroupInitialization.Observed)
-            return new(JsonSerializer.Serialize(Defaults), Defaults);
+            return new(Serialize(Defaults), BindTitle(Defaults));
         if (first && initialization == GroupInitialization.AddedWithDefaultColour)
         {
             var native = nativeStyle();
             var style = Defaults with { Fill = native.Fill, Opacity = native.Opacity };
-            return new(JsonSerializer.Serialize(style), style);
+            return new(Serialize(style), BindTitle(style));
         }
-        var metadata = saved.Length > 0 ? saved : JsonSerializer.Serialize(nativeStyle());
+        var metadata = saved.Length > 0 ? saved : Serialize(nativeStyle());
         if (first && initialization == GroupInitialization.Observed)
             state.Observed[id] = (generation, metadata);
         return new(metadata, null);

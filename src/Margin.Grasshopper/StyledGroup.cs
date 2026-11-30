@@ -49,7 +49,7 @@ public sealed class StyledGroup : GroupAttributes
         foreach (var member in group.Content)
         {
             if (member.Attributes is StyledGroup child)
-                child.FitMembers(Groups.Style(child.group), tick);
+                child.FitMembers(Groups.Style(child.group).ForCanvas(child.group.UserName ?? ""), tick);
             var bounds = member.Attributes.AggregateBounds;
             members = members.IsEmpty ? bounds : RectangleF.Union(members, bounds);
         }
@@ -74,7 +74,7 @@ public sealed class StyledGroup : GroupAttributes
     public override void Layout(Shape shape)
     {
         base.Layout(shape);
-        FitMembers(Groups.Style(group), 0);
+        FitMembers(Groups.Style(group).ForCanvas(group.UserName ?? ""), 0);
     }
 
     PointF TitleOrigin => new(Bounds.X + 8, Bounds.Y + 4);
@@ -134,7 +134,7 @@ public sealed class StyledGroup : GroupAttributes
 
     public override void Draw(Context context, Skin skin)
     {
-        var style = Groups.Style(group);
+        var style = Groups.Style(group).ForCanvas(group.UserName ?? "");
         FitMembers(style, context.Control?.DrawStartTime.Ticks ?? 0);
         TitleRegion = RectangleF.Empty;
         bandBounds = RectangleF.Empty;
@@ -206,7 +206,7 @@ public sealed class StyledGroup : GroupAttributes
             const float scale = .75f;
 #endif
             using var font = new Font(SystemFonts.Default().Family, (float)appearance.TitleSize * scale, appearance.Bold ? FontStyle.Bold : FontStyle.None);
-            var name = GroupAppearancePolicy.FormatTitle(string.IsNullOrWhiteSpace(group.UserName) ? Localization.Text("group.unnamed") : group.UserName, appearance.TitleCase);
+            var name = GroupAppearancePolicy.FormatTitle(group.UserName ?? "", appearance.TitleCase);
             var available = frame.Width - 16;
             while (name.Length > 1 && g.MeasureString(font, name).Width > available)
                 name = name[..^2] + "…";
@@ -239,7 +239,7 @@ public sealed class StyledGroup : GH_GroupAttributes, Grasshopper.Kernel.IGH_Att
     RectangleF Frame()
     {
         var contents = group.ContentBoxes()?.ToArray() ?? [];
-        var appearance = Groups.Style(group).Appearance;
+        var appearance = Groups.Style(group).ForCanvas(group.NickName ?? "").Appearance;
         if (contents.SequenceEqual(frameContents) && appearance == layoutAppearance && group.Border == layoutBorder)
             return frame;
         base.ExpireLayout();
@@ -285,16 +285,16 @@ public sealed class StyledGroup : GH_GroupAttributes, Grasshopper.Kernel.IGH_Att
     }
     internal RectangleF TitleRegion { get { Frame(); return title; } }
     static RectangleF TitleBounds(RectangleF b, GroupAppearance appearance) => new(b.X+18,b.Y+10,b.Width-34,(float)appearance.TitleSize*1.5f+7);
-    public new RectangleF Bounds { get => Groups.Style(group).Designed ? Frame() : base.Bounds; set => base.Bounds = value; }
+    public new RectangleF Bounds { get => Groups.Style(group).ForCanvas(group.NickName ?? "").Designed ? Frame() : base.Bounds; set => base.Bounds = value; }
     public new bool IsPickRegion(PointF point)
     {
-        if (!Groups.Style(group).Designed) return base.IsPickRegion(point);
+        if (!Groups.Style(group).ForCanvas(group.NickName ?? "").Designed) return base.IsPickRegion(point);
         Frame();
         return title.Contains(point) || (outline?.IsVisible(point) ?? false);
     }
     public new bool IsPickRegion(RectangleF rectangle, Grasshopper.Kernel.GH_PickBox pick)
     {
-        if (!Groups.Style(group).Designed) return base.IsPickRegion(rectangle, pick);
+        if (!Groups.Style(group).ForCanvas(group.NickName ?? "").Designed) return base.IsPickRegion(rectangle, pick);
         Frame();
         if (frame.IsEmpty) return false;
         if (pick == Grasshopper.Kernel.GH_PickBox.Window) return rectangle.Contains(frame);
@@ -307,7 +307,7 @@ public sealed class StyledGroup : GH_GroupAttributes, Grasshopper.Kernel.IGH_Att
     bool TitleContains(PointF point) { Frame(); return title.Contains(point); }
     public new GH_ObjectResponse RespondToMouseDoubleClick(GH_Canvas sender, Grasshopper.GUI.GH_CanvasMouseEvent e)
     {
-        if (Groups.Style(group).Designed && TitleContains(e.CanvasLocation))
+        if (Groups.Style(group).ForCanvas(group.NickName ?? "").Designed && TitleContains(e.CanvasLocation))
         {
             Eto.Forms.Application.Instance.AsyncInvoke(() => GroupEditor.Show(group));
             return GH_ObjectResponse.Handled;
@@ -333,7 +333,7 @@ public sealed class StyledGroup : GH_GroupAttributes, Grasshopper.Kernel.IGH_Att
 
     public new void RenderToCanvas(GH_Canvas canvas, GH_CanvasChannel channel)
     {
-        var style = Groups.Style(group);
+        var style = Groups.Style(group).ForCanvas(group.NickName ?? "");
         if (failed || !style.Designed)
         {
             if (style.Appearance.ShowTitle) base.RenderToCanvas(canvas, channel);
@@ -377,7 +377,7 @@ public sealed class StyledGroup : GH_GroupAttributes, Grasshopper.Kernel.IGH_Att
             }
             if (title.IsEmpty) return;
             using var font = new Font(SystemFonts.DefaultFont.FontFamily,(float)appearance.TitleSize,appearance.Bold ? FontStyle.Bold : FontStyle.Regular,GraphicsUnit.Pixel);
-            string name = string.IsNullOrWhiteSpace(group.NickName)?Localization.Text("group.unnamed"):group.NickName;
+            string name = group.NickName ?? "";
             name = GroupAppearancePolicy.FormatTitle(name, appearance.TitleCase);
             // Freeform headings sit on the canvas, not on the group's fill/band.
             var titleInk = Groups.TitleColour(group, appearance, style.Fill, colour.A / 255d * 100, canvasColour);

@@ -5,6 +5,18 @@ static class GroupEditingChecks
 {
     public static void Run(Action<bool, string> check)
     {
+        var hidden = new GroupStyle("#123456", 85) { Appearance = new() { ShowTitle = false } };
+        var unnamed = hidden.WithTitlePreference("");
+        check(!unnamed.ResolveTitle("").Appearance.ShowTitle, "an unnamed hidden group has no heading");
+        check(unnamed.ResolveTitle("Truss").Appearance.ShowTitle, "a native rename reveals a previously unnamed title");
+        var named = hidden.WithTitlePreference("Truss");
+        check(!named.ResolveTitle("Truss").Appearance.ShowTitle, "an explicitly hidden named title remains hidden");
+        check(named.ResolveTitle("Beams").Appearance.ShowTitle, "a new native name reveals its title");
+        check(!named.ResolveTitle("Truss").Appearance.ShowTitle, "undoing the native name restores its hidden state");
+        var restored = GroupStyle.Parse(System.Text.Json.JsonSerializer.Serialize(named))!;
+        check(restored.ResolveTitle("Beams").Appearance.ShowTitle && !restored.ResolveTitle("Truss").Appearance.ShowTitle,
+            "title intent survives copying and reopening without changing native undo");
+        check(!new GroupStyle("#123456", 85).ForCanvas("  ").Appearance.ShowTitle, "a cleared name never draws a fallback title");
         var directory = Path.Combine(Path.GetTempPath(), "margin-edit-" + Guid.NewGuid());
         Directory.CreateDirectory(directory);
         try

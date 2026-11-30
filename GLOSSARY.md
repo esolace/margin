@@ -26,9 +26,9 @@ The complete fill, opacity, design and title appearance explicitly saved on this
 The shared module that loads saved defaults before native attachment, protects existing appearance, and remembers initialized groups through repeated attachment, copying and undo. Native adapters own host events and storage.
 
 **Unnamed group**:
-A group without a user-supplied name. Studio identifies it as “Group”, and the canvas displays “Group” when its title is visible.
+A group without a user-supplied name. Studio identifies it as “Group”; the canvas leaves its title blank without reserving heading space.
 _Avoid_: Untitled group
 
 
 **Title visibility**:
-Whether the canvas displays a group’s title. A hidden title preserves the group’s name and appearance.
+Whether the canvas displays a group’s title. A hidden title preserves the group’s name and appearance. Entering a different name reveals the title; clearing the name removes it. Native undo restores the previous name and its visibility.

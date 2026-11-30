@@ -46,7 +46,7 @@ public static class Groups
     static IEnumerable<GroupObject> Items(Document d) => d.Objects.Forwards.OfType<GroupObject>();
     static string Identity(Document d) => d.Identity.ToString();
     static string Read(GroupObject g) => g.CustomValues.Get(Key, "");
-    public static GroupStyle Style(GroupObject g) => GroupStyle.Parse(Read(g)) ?? new(Grasshopper2.Eto.Drawing.OpenColor.Create(g.GroupColour, 6).ToHex(false), 65, false);
+    public static GroupStyle Style(GroupObject g) => (GroupStyle.Parse(Read(g)) ?? new(Grasshopper2.Eto.Drawing.OpenColor.Create(g.GroupColour, 6).ToHex(false), 65, false)).ResolveTitle(g.UserName ?? "");
     static GroupEntry Entry(GroupObject g) => new(g.InstanceId.ToString(), g.UserName ?? "", g.ContentIds.Count(), g.Selected, Style(g), (g.UserName ?? "") + "|" + g.GroupColour + "|" + Read(g));
     public static GroupSnapshot Snapshot() => Active is { } d ? Snapshot(d) : new(null, "Grasshopper 2", []);
     public static GroupSnapshot Snapshot(Document d) => new(Identity(d), "Grasshopper 2", Items(d).Select(Entry).ToArray());
@@ -65,7 +65,7 @@ public static class Groups
         // Uncoloured native groups inherit the canvas default; Empty is not transparent black.
         var colour = g.Colour.IsEmpty ? GH_Skin.group_back : g.Colour;
         var saved = GroupStyle.Parse(Read(g)) ?? new GroupStyle("#000000", 85);
-        return saved with { Fill = $"#{colour.R:X2}{colour.G:X2}{colour.B:X2}", Opacity = Math.Round(colour.A / 255d * 100, 1) };
+        return (saved with { Fill = $"#{colour.R:X2}{colour.G:X2}{colour.B:X2}", Opacity = Math.Round(colour.A / 255d * 100, 1) }).ResolveTitle(g.NickName ?? "");
     }
     internal static string TitleColour(GH_Group g, GroupAppearance appearance, string fill, double opacity, string canvas) =>
         GroupAppearancePolicy.Resolve(appearance, fill, opacity, canvas, externalTitle: g.Border != GH_GroupBorder.Box).Text;
@@ -122,13 +122,14 @@ public static class Groups
         if (name.Length > 120 || name.Any(char.IsControl)) throw Localization.InvalidData("ui.use_a_single_line_group_name_of_up_to_120_characters");
         var g = FindForEdit(d, document, id, revision);
         var old = Entry(g);
+        style = style.WithTitlePreference(name);
 #if MARGIN_GH2
-        if (old.Name == name && old.Style == style) return old;
+        if (old.Name == name && old.Style == style.ResolveTitle(name)) return old;
 #else
         // GH1 stores alpha in a byte; compare against the value it can represent.
         var alpha = (int)Math.Round(style.Opacity * 2.55);
         var displayedStyle = style with { Opacity = Math.Round(alpha / 255d * 100, 1) };
-        if (old.Name == name && old.Style == displayedStyle) return old;
+        if (old.Name == name && old.Style == displayedStyle.ResolveTitle(name)) return old;
 #endif
 #if MARGIN_GH2
         var actions = new Grasshopper2.Undo.Action[] { new RenameAction(g), new CustomValueAction(g, Key, Effects.ExpireLayout), new PropertyAction(g, nameof(GroupObject.GroupColour), Effects.ExpireLayout, false) };
@@ -239,7 +240,7 @@ public static class Groups
         Attach(d);
         var group = d.Methods.GroupSelection(null, null, null)
             ?? throw Localization.InvalidOperation("ui.select_components_on_the_canvas_first");
-        if (appearance.HasSavedDefaults && GroupStyle.Parse(Read(group)) != Defaults)
+        if (appearance.HasSavedDefaults && GroupStyle.Parse(Read(group)) != Defaults.WithTitlePreference(group.UserName ?? ""))
             throw Localization.InvalidOperation("ui.the_selection_was_grouped_but_its_saved_appearance_could_not_be_applied");
         Refresh();
         return group;
@@ -247,7 +248,7 @@ public static class Groups
     static void Initialize(Document d, GroupObject g, GroupInitialization initialization)
     {
         var portable = Read(g);
-        var result = appearance.Initialize(d, g.InstanceId.ToString(), portable, "", () => Style(g), initialization);
+        var result = appearance.Initialize(d, g.InstanceId.ToString(), portable, "", () => Style(g), initialization, g.UserName ?? "");
         if (result.AppliedStyle is { } style) SetStyle(g, style);
         else if (portable != result.Metadata) g.CustomValues.Set(Key, result.Metadata);
     }
@@ -385,7 +386,7 @@ public static class Groups
     {
         var portable = GroupMetadata.Read(g);
         var legacy = d.ValueTable.GetValue(StyleKey(g), "");
-        var result = appearance.Initialize(d, g.InstanceGuid.ToString(), portable, legacy, () => Style(g), initialization);
+        var result = appearance.Initialize(d, g.InstanceGuid.ToString(), portable, legacy, () => Style(g), initialization, g.NickName ?? "");
         if (result.AppliedStyle is { } style)
         {
             var colour = Color.FromArgb((int)Math.Round(style.Opacity * 2.55), ColorTranslator.FromHtml(style.Fill));

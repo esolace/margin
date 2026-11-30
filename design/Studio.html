@@ -553,14 +553,14 @@ function groupPreview(){
  const outline=groupData.Items.find(g=>g.Id===groupId)?.Outline||'Box',externalTitle=t.Designed&&outline!=='Box';
  const resolved=groupResolved(t,dark,externalTitle),specimen=$('groupSpecimen');
  specimen.dataset.outline=outline;specimen.dataset.externalTitle=externalTitle;
- const showTitle=t.Appearance.ShowTitle;
+ const showTitle=t.Appearance.ShowTitle&&(!groupId||!!$('groupName').value.trim());
  specimen.dataset.showTitle=showTitle;
  $('groupPreviewName').hidden=!showTitle;
  $('groupLookup').disabled=groupDirty||groupPending;
- groupVariables(specimen,t,dark,externalTitle);
+ groupVariables(specimen,{...t,Appearance:{...t.Appearance,ShowTitle:showTitle}},dark,externalTitle);
  for(const key of ['Text','Accent','Border']){const auto=$('groupAuto'+key).checked;if(auto)$('group'+key).value=resolved[key==='Text'?'ink':key.toLowerCase()];}
  $('groupShowDivider').disabled=!showTitle||t.Appearance.Heading!=='Rule';
- $('groupPreviewName').textContent=MarginGroupAppearance.formatTitle($('groupName').value.trim()||tr("group.unnamed"),t.Appearance.TitleCase,groupPolicy);$('groupHex').textContent=t.Fill;$('groupOpacityOut').textContent=t.Opacity+'%';
+ $('groupPreviewName').textContent=MarginGroupAppearance.formatTitle($('groupName').value.trim()||(groupId?'':tr("group.unnamed")),t.Appearance.TitleCase,groupPolicy);$('groupHex').textContent=t.Fill;$('groupOpacityOut').textContent=t.Opacity+'%';
  $('groupStage').classList.toggle('native-style',!t.Designed);
  [...$('groupPalette').children].forEach((b,i)=>{const p=visibleGroupPresets()[i];b.setAttribute('aria-pressed',String(t.Designed&&t.Fill===p.Fill&&Math.abs(t.Opacity-p.Opacity)<.25&&Object.keys(groupAppearanceDefaults).every(k=>t.Appearance[k]===p.Appearance[k])));});
  $('applyGroup').disabled=!groupId||!groupDirty||groupPending;$('revertGroup').disabled=!groupId||!groupDirty||groupPending;
@@ -595,7 +595,7 @@ function setGroups(data,message,preserveDraft=false){
  const selected=data.Items.filter(g=>g.Selected);
  const options=[new Option(tr("ui.future_groups"),''),...data.Items.map((g,i)=>new Option(tr(g.Members===1?'group.member_one':'group.member_many',{name:g.Name?.trim()||tr('group.unnamed'),index:i+1,count:g.Members}),g.Id))];
  $('groupLookup').replaceChildren(...options);
- $('groupLookupRow').hidden=!pickedGroup&&!data.Items.some(g=>g.Style.Appearance?.ShowTitle===false);
+ $('groupLookupRow').hidden=!pickedGroup&&!data.Items.some(g=>g.Style.Appearance?.ShowTitle===false||!g.Name?.trim());
  selectGroup(pickedGroup||(selected.length===1?selected[0].Id:null));
  if(!pickedGroup&&selected.length>1)$('groupDocInfo').textContent=tr("ui.select_one_group_on_the_canvas_to_edit_it");
  if(switched)groupStatus(m("ui.definition_changed_select_a_group_in_this_file_to_edit_it"));
@@ -621,7 +621,7 @@ function buildGroupPresets(){
  groupPreview();
 }
 $('groupCollection').onchange=buildGroupPresets;
-for(const el of $('groupFields').querySelectorAll('input,select'))el.addEventListener('input',()=>{for(const key of ['Text','Accent','Border'])if(el.id==='group'+key)$('groupAuto'+key).checked=false;groupDirty=!!groupId;groupPreview();groupStatus(m("ui.preview_updated_apply_to_save_it_to_your_group"));});
+for(const el of $('groupFields').querySelectorAll('input,select'))el.addEventListener('input',()=>{if(el.id==='groupName'&&el.value.trim())$('groupShowTitle').checked=true;for(const key of ['Text','Accent','Border'])if(el.id==='group'+key)$('groupAuto'+key).checked=false;groupDirty=!!groupId;groupPreview();groupStatus(m("ui.preview_updated_apply_to_save_it_to_your_group"));});
 buildGroupPresets();
 $('revertGroup').onclick=()=>{groupDirty=false;setGroups(latestGroupData,m("ui.unapplied_edits_reverted"));};
 function applyGroup(){

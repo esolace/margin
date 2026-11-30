@@ -77,6 +77,7 @@ internal static class GroupEditor
         opacity.ValueChanged += (_, _) => UpdateAutomaticColour();
         var designed = new CheckBox { Text = Localization.Text("ui.margin_styling"), Checked = entry.Style.Designed };
         var showTitle = new CheckBox { ID = "group-show-title", Text = Localization.Text("ui.show_title"), Checked = entry.Style.Appearance.ShowTitle };
+        name.TextChanged += (_, _) => { if (!string.IsNullOrWhiteSpace(name.Text)) showTitle.Checked = true; };
         var defaults = new CheckBox { Text = Localization.Text("ui.use_this_appearance_for_future_groups") };
         var error = new Label { TextColor = Colors.IndianRed, Wrap = WrapMode.Word, Width = 320 };
         var apply = new Button { Text = Localization.Text("ui.save") };

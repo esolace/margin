@@ -56,6 +56,16 @@ static class GroupAppearanceSessionChecks
             var protectedTransparent = session.Initialize(document, "styled-transparent", styledTransparent, "", () => transparent, GroupInitialization.OpenedDocument);
             check(protectedTransparent.Metadata == styledTransparent && protectedTransparent.AppliedStyle is null,
                 "intentional saved Margin styling on transparent groups remains unchanged");
+            var hiddenLegacy = JsonSerializer.Serialize(expected)[..^1] + ",\"FutureSetting\":42}";
+            var anchored = session.Initialize(document, "hidden-legacy", hiddenLegacy, "", () => native,
+                GroupInitialization.OpenedDocument, "Old name");
+            check(GroupStyle.Parse(anchored.Metadata) is { HiddenTitleForName: "Old name" } &&
+                JsonDocument.Parse(anchored.Metadata).RootElement.GetProperty("FutureSetting").GetInt32() == 42,
+                "older hidden titles bind their name without discarding unknown appearance fields");
+            var observedRename = session.Initialize(document, "hidden-legacy", anchored.Metadata, "", () => native,
+                GroupInitialization.Observed, "New name");
+            check(observedRename.Metadata == anchored.Metadata && GroupStyle.Parse(observedRename.Metadata)!.ResolveTitle("New name").Appearance.ShowTitle,
+                "observing a native rename keeps its original title intent for undo");
             var nativeCommand = session.Initialize(document, "new", "", "", () => native, GroupInitialization.CreatedGroup);
             check(nativeCommand.AppliedStyle == expected,
                 "a newly created native group uses the same complete saved defaults");

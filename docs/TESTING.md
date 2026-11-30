@@ -3,6 +3,33 @@
 This is a preview. Compilation, package checks and live-host testing are separate
 levels of evidence; none is a claim that every host configuration is supported.
 
+## Editable group titles — 2026-12-01
+
+Private candidate **0.5.0-alpha.9.4** lets a native rename reveal a previously hidden
+title and lets an empty name stay empty, even with Show title enabled. It removes
+the empty heading's reserved space and retains a Studio picker for unnamed groups.
+
+- **159 shared checks** pass on .NET 8 and .NET 10, including title intent across
+  serialization and preservation of unknown fields during legacy migration.
+- Exact Mac candidate assemblies pass **20 native GH1 title checks in Rhino 8**
+  and **20 in Rhino 9**: real Eto editor controls, GH1 native menu callback,
+  heading geometry/hit region, native undo/redo, and save/reopen for blank and
+  renamed groups. **15 GH2 checks** pass in Rhino 9: real editor controls, native
+  rename/undo actions, layout and blank-title save/reopen.
+- Rhino 9 tests load the exact candidate in a separate assembly context and use
+  disposable definitions with startup hooks disabled. The working canvas is not
+  replaced. GH2's native serializable SDK types are registered for headless file
+  reading; the GH2 editor is not opened. These are automated native workflow
+  checks, not physical mouse tests or a fresh installed-startup certification.
+- Studio browser tests pass for typing, clearing, deliberately hiding, selecting
+  unnamed/borderless groups and apply payloads in both hosts. **1,536 appearance**,
+  **60 title casing** and **2,987 Unicode mapping** parity checks pass.
+- Mac Rhino 7/8/9 GH1 and Rhino 9 GH2 builds pass, as do Windows Rhino 8/9 GH1
+  and Rhino 9 GH2 builds. Rhino 7 runtime and Windows interactive validation remain unverified. Public package versions are unchanged.
+
+Evidence: `artifacts/group-title-editing/`. The immutable tested binaries are in
+`verified-2/`; new local package installation takes effect on the next restart.
+
 ## Transparent label groups — 2026-12-01
 
 Private candidate **0.5.0-alpha.9.3** preserves fully transparent ordinary native

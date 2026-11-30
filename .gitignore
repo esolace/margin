@@ -89,3 +89,5 @@
 !tools/NativeLifecycleChecks/
 !tools/NativeLifecycleChecks/*.cs
 !tools/NativeLifecycleChecks/*.csproj
+
+!tools/test_group_titles.py

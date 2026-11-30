@@ -3,6 +3,43 @@
 This is a preview. Compilation, package checks and live-host testing are separate
 levels of evidence; none is a claim that every host configuration is supported.
 
+## Transparent label groups — 2026-12-01
+
+Private candidate **0.5.0-alpha.9.3** preserves fully transparent ordinary native
+groups on opening. It pins native rendering as well as zero opacity, preventing
+Margin from introducing a frame around author-created component labels. Visible
+ordinary groups still use saved defaults; explicit Margin styles retain priority.
+
+- Red/green regression reproduced the unwanted defaults adoption. **150 shared
+  checks** pass on each of .NET 8 and .NET 10, including transparent copy metadata,
+  faint-but-visible groups and intentionally transparent custom Margin styles.
+- Exact Mac **Rhino 9.1.26315.13002 / GH1** candidate: **188 workflow checks**,
+  **19 movement**, **6 native canvas-event**, **9 already-open startup** and
+  **16 delayed-canvas startup** checks pass. The same **238 checks** pass in Rhino 8.
+- The reported class file contains **42 transparent single-member native groups**.
+  All 42 original serialized groups were read through GH_IO and exercised in an
+  inert fixture with placeholder members in Rhino 9. All retained transparency,
+  identities, names and member references; copying and save/reopen pass. Native
+  before/after rendered PNGs are byte-identical. The source file stays unchanged.
+  This fixture does not validate the complete class definition or its geometry;
+  an initial full-definition load in the hidden Rhino 8 host stalled.
+- **Rhino 9 / GH2** native same/cross-definition/nested copy, independent editing,
+  undo/redo and save/reopen pass, including explicitly transparent Margin styles.
+  **23 real Studio/defaults checks** pass, covering both creation routes, hidden
+  unnamed titles, source-file protection and startup/document-change defaults.
+  The previously unexecuted startup helper was corrected to retain an owned tab:
+  this GH2 SDK rejects assigning a null document to its canvas.
+- Mac Rhino 7/8/9 GH1 and Rhino 9 GH2 builds pass without warnings/errors.
+  [GitHub run 46489863927](https://github.com/esolace/margin/actions/runs/46489863927)
+  passes all four jobs for production change `29b3b4c`, including Windows builds,
+  legacy runtime checks and the Studio suites. Rhino 7 host execution and Windows
+  interactive behavior remain unverified; this does not expand platform claims.
+
+Evidence is local under `artifacts/transparent-label-fix/`. Existing appearances
+saved by an older build are preserved, not guessed to be accidental. Reopen the
+unchanged author file to recover its original transparent groups. This private
+candidate is not a GitHub Release or a public Rhino Package Manager publication.
+
 ## Opened-file defaults — 2026-11-27
 
 Private candidate **0.5.0-alpha.9.2** applies explicitly saved defaults to ordinary

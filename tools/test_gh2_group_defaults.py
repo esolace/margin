@@ -133,7 +133,8 @@ def verify(output_directory, after_restart=False):
                 group, = list(opened.Objects.Groups)
                 ids = list(group.ContentIds)
                 groups.GetMethod('Stop').Invoke(None, None)
-                canvas.Document = opened if already_open else None
+                # GH2 always requires a document; keep the owned source tab until the file arrives.
+                canvas.Document = opened if already_open else source
                 # Simulate stale pre-start state; Start must reload saved B before
                 # attaching the file already on the canvas.
                 with distinctive_defaults(groups, styles, show_title=True):

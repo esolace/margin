@@ -8,7 +8,7 @@
     <EnableWindowsTargeting Condition="'$(MarginPlatform)' == 'win'">true</EnableWindowsTargeting>
     <DefineConstants Condition="'$(MarginPlatform)' == 'mac'">$(DefineConstants);MARGIN_MAC</DefineConstants>
     <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
-    <AssemblyName>Margin.GH2</AssemblyName><Version>0.5.0-alpha.9</Version><AssemblyVersion>0.5.0.9</AssemblyVersion>
+    <AssemblyName>Margin.GH2</AssemblyName><Version>0.5.0-alpha.10</Version><AssemblyVersion>0.5.0.14</AssemblyVersion>
     <DefineConstants>$(DefineConstants);MARGIN_GH2</DefineConstants>
     <RhinoResources Condition="'$(RhinoResources)' == ''">/Applications/Rhino 9.app/Contents/Frameworks/RhCore.framework/Versions/A/Resources</RhinoResources>
     <NoWarn>$(NoWarn);CA1416</NoWarn>
@@ -19,6 +19,7 @@
     <Compile Include="../Margin.Grasshopper/NativeLanguage.cs" Link="NativeLanguage.cs" />
     <Compile Include="../Margin.Grasshopper/Groups.cs" Link="Groups.cs" />
     <Compile Include="../Margin.Grasshopper/GroupEditing.cs" Link="GroupEditing.cs" />
+    <Compile Include="../Margin.Grasshopper/GroupAppearanceSession.cs" Link="GroupAppearanceSession.cs" />
     <Compile Include="../Margin.Grasshopper/GroupEditor.cs" Link="GroupEditor.cs" />
     <Compile Include="../Margin.Grasshopper/StyledGroup.cs" Link="StyledGroup.cs" />
     <Compile Include="../Margin.Grasshopper/Inspector.cs" Link="Studio/Inspector.cs" />

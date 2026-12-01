@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0-alpha.10 — 2026-12-01
+
+- Keep copied GH1 groups complete and independently movable, including nested groups and native undo.
+- Leave empty group names blank. Reveal a title when a new name is entered, while preserving deliberate title hiding and native undo.
+- Apply saved defaults to ordinary groups in opened files without replacing custom Margin appearances or saving the source file.
+- Preserve fully transparent native label groups instead of adding visible frames.
+- Share group appearance rules across GH1 and GH2; expand native copy, movement, persistence and title regression coverage.
+- Mac tested; Windows experimental. Rhino 7 remains an unpublished compatibility candidate. See docs/TESTING.md for exact coverage and remaining limits.
+
 ## 0.5.0-alpha.9 — 2026-11-16
 
 - Add all 13 Rhino languages across Studio, menus, group editing and feedback. Follow Rhino automatically or save a manual language choice.

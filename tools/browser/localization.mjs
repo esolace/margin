@@ -85,9 +85,9 @@ try {
  await page.evaluate(()=>{MarginStudio.setLanguage({choice:'zh-Hant',host:'en'});MarginStudio.reportError('Disk full');});
  assert.equal(await page.locator('#languageChoice').inputValue(),'zh-Hant');
  assert.equal(await page.locator('#groupName').inputValue(),draft.name);
- // Native blank names get a display-only fallback in the selected language.
+ // An existing unnamed group stays blank when changing language.
  await page.evaluate(()=>{MarginStudio.setLanguage({choice:'ja',host:'en'});MarginStudio.setGroups(fixture);});
- assert.equal(await page.locator('#groupPreviewName').innerText(),'グループ');
+ assert.equal(await page.locator('#groupPreviewName').innerText(),'');
  assert.equal(await page.locator('#groupName').inputValue(),'');
  // Browser-only preferences also survive a reopen, without modifying theme names.
  await page.goto(new URL('../../design/Studio.html',import.meta.url).href);

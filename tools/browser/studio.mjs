@@ -47,7 +47,13 @@ try {
   assert.equal(await page.locator('#groupText').inputValue(),'#f4f3f0','Box restores contrast against its dark band');
   await page.evaluate(()=>{fixture.Items[0].Name='';MarginStudio.setGroups(fixture);});
   assert.equal(await page.locator('#groupTarget').innerText(),'Group','selected unnamed group is not future defaults');
-  assert.equal(await page.locator('#groupPreviewName').innerText(),'Group','blank name has a neutral canvas preview');
+  assert(await page.locator('#groupPreviewName').isHidden(),'blank name has no canvas title');
+  await page.locator('#groupName').fill('Truss');
+  assert.equal(await page.locator('#groupPreviewName').innerText(),'Truss');
+  assert(await page.locator('#groupPreviewName').isVisible(),'typing a name reveals its title');
+  await page.locator('#groupName').fill('');
+  assert(await page.locator('#groupPreviewName').isHidden(),'clearing the name removes the title');
+  await page.locator('#revertGroup').click();
   assert.equal(await page.locator('#groupName').inputValue(),'','fallback does not replace the native blank name');
   for (const [host, designed] of [['Grasshopper',true],['Grasshopper',false],['Grasshopper 2',true],['Grasshopper 2',false]]) {
     await page.evaluate(([host,designed])=>{
@@ -62,8 +68,12 @@ try {
     assert.equal(await page.locator('#groupTarget').innerText(),'Group',host+' identifies the unnamed group');
     assert(await page.locator('#groupPreviewName').isHidden(),host+' suppresses the fallback');
     assert.equal(await page.locator('#groupSpecimen').evaluate(n=>getComputedStyle(n).marginTop),'0px');
+    await page.locator('#groupName').fill('Native heading');
+    assert(await page.getByLabel('Show title',{exact:true}).isChecked(),host+' typing reveals a hidden title');
+    assert(await page.locator('#groupPreviewName').isVisible());
+    await page.locator('#groupName').fill('');
     await page.getByLabel('Show title',{exact:true}).check();
-    assert.equal(await page.locator('#groupPreviewName').innerText(),'Group');
+    assert(await page.locator('#groupPreviewName').isHidden(),'title enabled with an empty name stays blank');
     await page.locator('#applyGroup').click();
     const restore=await page.evaluate(()=>messages.at(-1));
     assert.equal(restore.id,'a'); assert.equal(restore.name,''); assert.equal(restore.style.Appearance.ShowTitle,true);

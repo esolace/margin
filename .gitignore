@@ -13,6 +13,7 @@
 !tests/
 !tests/Program.cs
 !tests/GroupEditingChecks.cs
+!tests/GroupAppearanceSessionChecks.cs
 !tests/AppearanceChecks.cs
 !tests/SessionChecks.cs
 !tests/Margin.Tests.csproj
@@ -54,6 +55,7 @@
 .DS_Store
 
 !tools/test_gh1_group_workflow.py
+!tools/test_gh1_group_selection_events.py
 
 !tools/browser/
 !tools/browser/package.json
@@ -87,3 +89,5 @@
 !tools/NativeLifecycleChecks/
 !tools/NativeLifecycleChecks/*.cs
 !tools/NativeLifecycleChecks/*.csproj
+
+!tools/test_group_titles.py

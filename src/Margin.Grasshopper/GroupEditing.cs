@@ -7,6 +7,23 @@ namespace Margin.Native;
 public sealed record GroupStyle(string Fill, double Opacity, bool Designed = true)
 {
     public GroupAppearance Appearance { get; init; } = new();
+    // Hiding a title applies to that name. A native rename can reveal a new name
+    // without mutating style or adding undo records; native undo restores both.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? HiddenTitleForName { get; init; }
+    public GroupStyle WithTitlePreference(string name) => this with
+        { HiddenTitleForName = Appearance.ShowTitle ? null : name };
+    public GroupStyle ResolveTitle(string name)
+    {
+        if (HiddenTitleForName is null) return this;
+        var reveal = !string.IsNullOrWhiteSpace(name) && name != HiddenTitleForName;
+        return this with { HiddenTitleForName = null, Appearance = Appearance with { ShowTitle = Appearance.ShowTitle || reveal } };
+    }
+    public GroupStyle ForCanvas(string name)
+    {
+        var style = ResolveTitle(name);
+        return string.IsNullOrWhiteSpace(name) ? style with { Appearance = style.Appearance with { ShowTitle = false } } : style;
+    }
     public GroupStyle Validate()
     {
         if (!Regex.IsMatch(Fill ?? "", "^#[0-9a-fA-F]{6}$") || !RuntimeSupport.IsFinite(Opacity) || Opacity < 0 || Opacity > 100)

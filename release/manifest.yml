@@ -1,5 +1,5 @@
 name: Margin
-version: 0.5.0-alpha.9
+version: 0.5.0-alpha.10
 authors:
   - Solace
 description: >
@@ -11,14 +11,15 @@ description: >
   and restarts. Native groups support editable or hidden titles and saved appearance defaults.
 
   All 13 Rhino languages, with automatic selection and a saved manual override.
-  Mac tested on Apple Silicon: Rhino 8.37 with Grasshopper 1 and Rhino 9.1
-  with Grasshopper 2, including native workflows and full restart persistence.
-  Rhino 9 GH1 retains prior alpha.7 native coverage; current shared GH1 code
-  was tested in Rhino 8. Windows experimental: build and package checks passed,
-  interactive validation pending. Physical canvas title double-click retesting
-  is incomplete; native handler and editor checks passed. Translation review pending.
-  Requires Rhino 8.21+ with .NET 8+, or Rhino 9 with .NET 10.
-  Rhino 9 Mac requires 9.1; Windows requires 9.0.26300+. GH2 requires Rhino 9.
+  Copied groups retain their members and appearance. Empty names stay blank;
+  typing a new name reveals the title. Opened files use saved defaults for
+  ordinary groups while preserving custom Margin styles and transparent labels.
+  Mac tested on Apple Silicon: Rhino 8.37 with GH1 and Rhino 9.1 with GH1/GH2.
+  Windows experimental: build and package checks passed; interactive validation
+  pending. See the included testing notes for exact native and mouse coverage.
+  Independent translation review pending. Requires Rhino 8.21+ with .NET 8+,
+  or Rhino 9 with .NET 10. Rhino 9 Mac requires 9.1; Windows requires
+  9.0.26300+. GH2 requires Rhino 9. Rhino 7 is not included in this public release.
 url: https://github.com/esolace/margin
 icon: icon.png
 keywords:

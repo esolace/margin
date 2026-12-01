@@ -3,6 +3,213 @@
 This is a preview. Compilation, package checks and live-host testing are separate
 levels of evidence; none is a claim that every host configuration is supported.
 
+## Alpha.10 release verification — 2026-12-01
+
+Installed alpha.10 (GH1 assembly **0.5.0.14**) in a freshly restarted Mac
+Rhino 9 **9.1.26315.13002**. Actual computer-controlled mouse and keyboard checks
+now cover copying a complete group into a separate saved definition, immediately
+dragging the pasted group, deselecting and dragging it again, saving, reopening,
+and dragging the reopened copy. Native readback confirms both members move by
+the same distance, the source remains unchanged, and the destination's unrelated
+panel stays fixed. The saved copy retains its title, purple styling and two-member
+membership. This closes the cross-file physical drag gap described below.
+Evidence: `artifacts/alpha10/mouse-before-drag.json`, `mouse-after-drag.json`,
+`mouse-reopened.json` and `mouse-reopened-drag.json`.
+
+The installed Rhino 9 alpha.10 also passes **216 complete native-event copy/drag
+checks** across Box/Blob/Rectangles, named/blank, Margin/native and same/cross-file
+cases, including undo/redo. The exact Rhino 8 alpha.10 package passes the same
+216 checks in an isolated assembly context inside the live Rhino 8 host. Rhino 9
+passes 20 GH1 and 15 GH2 native title-editor/rename/save/reopen checks on the exact
+alpha.10 binaries; GH2 uses an isolated assembly context and disposable documents. The original frozen session's cause remains unknown;
+no additional runtime patch was justified by these passing reproductions.
+
+The localization browser regression was updated to match the approved blank-title
+behavior: changing language does not add a placeholder to an unnamed group.
+All 13 language workflows pass locally. Mac Rhino 8 and 9 packages and Windows
+Rhino 8 and 9 packages pass payload/source audits. Windows remains experimental;
+Rhino 7 remains unpublished pending native runtime validation.
+
+## Copy/paste follow-up — 2026-12-01
+
+The reported frozen pasted group has not been reproduced after restarting Rhino 9
+onto installed private **alpha.9.4** (assembly **0.5.0.13**). No speculative runtime
+patch was made. The cause of the earlier freeze remains unconfirmed.
+
+The native event suite adds **216 checks per host** on Mac Rhino 8 and Rhino 9:
+24 combinations of named/unnamed, Margin/native rendering,
+Box/Blob/Rectangles outlines and same/cross-definition paste. It drives complete
+canvas mouse-down/move/up sequences, copying only what the frame click selected.
+It verifies independent membership, dragging each member once, fixed originals,
+move undo and complete paste undo/redo. Ten additional Rhino 8 native-event cases
+cover immediate dragging without first deselecting. An isolated Rhino 9 test of
+a snapshot of the user's nested group also passes immediate and reselected drag.
+The previous narrower movement helper manually propagated selection; that helper
+alone is insufficient evidence for the reported problem.
+
+A negative control removes Margin's canvas observers and fails complete-group
+selection. This demonstrates test sensitivity, not reproduction of the reported
+freeze. The background Rhino 9 suite uses isolated candidate assembly state and
+a disposable canvas; it does not change production runtime subscriptions.
+
+On-screen follow-up after restart: actual keyboard Copy/Paste of the nested group
+in a disposable copy of the class definition adds five objects (outer group,
+two label groups, curve and relay). A physical mouse drag moves both pasted
+members while the original positions remain unchanged. Clicking away, dragging
+again and keyboard Undo restores the copied members' prior positions. Keyboard
+paste into another definition also retains complete group membership. Further
+physical cross-file drag attempts were rejected by the computer-use tool with
+`noWindowsAvailable`, so cross-file movement retains native-event evidence only.
+These observations do not establish the cause of the earlier frozen session.
+
+The temporary Rhino 8 diagnostic harness had stopped group rendering, leaving
+native title bubbles while component labels stayed enabled. Group rendering was
+restored and visually checked. That harness state was not a shipped product
+change. A separate nested Rhino 8 fixture initially timed out and later reported
+a fixture API error; it is not counted as passed. Evidence is under
+`artifacts/paste-drag-followup/`, including `physical-rhino9-drag.json` and
+`physical-rhino9-reselect-crossfile.json`. Windows and Rhino 7 have no new physical
+mouse validation from this follow-up.
+
+Cleanup note: when restoring an archived working definition, dispose all test
+clones before opening the recovery copy. In this session opening the recovery
+before disposing a clone with the same object identities removed label groups
+from the live recovery canvas. The saved recovery remained complete. Reopening
+it after the clones were disposed restored **102/102 objects**, with the document
+unmodified. Evidence: `recovery-restored.json`. The original class file was not
+overwritten. The exact external callback responsible was not identified.
+
+## Editable group titles — 2026-12-01
+
+Private candidate **0.5.0-alpha.9.4** lets a native rename reveal a previously hidden
+title and lets an empty name stay empty, even with Show title enabled. It removes
+the empty heading's reserved space and retains a Studio picker for unnamed groups.
+
+- **159 shared checks** pass on .NET 8 and .NET 10, including title intent across
+  serialization and preservation of unknown fields during legacy migration.
+- Exact Mac candidate assemblies pass **20 native GH1 title checks in Rhino 8**
+  and **20 in Rhino 9**: real Eto editor controls, GH1 native menu callback,
+  heading geometry/hit region, native undo/redo, and save/reopen for blank and
+  renamed groups. **15 GH2 checks** pass in Rhino 9: real editor controls, native
+  rename/undo actions, layout and blank-title save/reopen.
+- Rhino 9 tests load the exact candidate in a separate assembly context and use
+  disposable definitions with startup hooks disabled. The working canvas is not
+  replaced. GH2's native serializable SDK types are registered for headless file
+  reading; the GH2 editor is not opened. These are automated native workflow
+  checks, not physical mouse tests or a fresh installed-startup certification.
+- Studio browser tests pass for typing, clearing, deliberately hiding, selecting
+  unnamed/borderless groups and apply payloads in both hosts. **1,536 appearance**,
+  **60 title casing** and **2,987 Unicode mapping** parity checks pass.
+- Mac Rhino 7/8/9 GH1 and Rhino 9 GH2 builds pass, as do Windows Rhino 8/9 GH1
+  and Rhino 9 GH2 builds. Rhino 7 runtime and Windows interactive validation remain unverified. Public package versions are unchanged.
+
+Evidence: `artifacts/group-title-editing/`. The immutable tested binaries are in
+`verified-2/`; new local package installation takes effect on the next restart.
+
+## Transparent label groups — 2026-12-01
+
+Private candidate **0.5.0-alpha.9.3** preserves fully transparent ordinary native
+groups on opening. It pins native rendering as well as zero opacity, preventing
+Margin from introducing a frame around author-created component labels. Visible
+ordinary groups still use saved defaults; explicit Margin styles retain priority.
+
+- Red/green regression reproduced the unwanted defaults adoption. **150 shared
+  checks** pass on each of .NET 8 and .NET 10, including transparent copy metadata,
+  faint-but-visible groups and intentionally transparent custom Margin styles.
+- Exact Mac **Rhino 9.1.26315.13002 / GH1** candidate: **188 workflow checks**,
+  **19 movement**, **6 native canvas-event**, **9 already-open startup** and
+  **16 delayed-canvas startup** checks pass. The same **238 checks** pass in Rhino 8.
+- The reported class file contains **42 transparent single-member native groups**.
+  All 42 original serialized groups were read through GH_IO and exercised in an
+  inert fixture with placeholder members in Rhino 9. All retained transparency,
+  identities, names and member references; copying and save/reopen pass. Native
+  before/after rendered PNGs are byte-identical. The source file stays unchanged.
+  This fixture does not validate the complete class definition or its geometry;
+  an initial full-definition load in the hidden Rhino 8 host stalled.
+- **Rhino 9 / GH2** native same/cross-definition/nested copy, independent editing,
+  undo/redo and save/reopen pass, including explicitly transparent Margin styles.
+  **23 real Studio/defaults checks** pass, covering both creation routes, hidden
+  unnamed titles, source-file protection and startup/document-change defaults.
+  The previously unexecuted startup helper was corrected to retain an owned tab:
+  this GH2 SDK rejects assigning a null document to its canvas.
+- Mac Rhino 7/8/9 GH1 and Rhino 9 GH2 builds pass without warnings/errors.
+  [GitHub run 46489863927](https://github.com/esolace/margin/actions/runs/46489863927)
+  passes all four jobs for production change `29b3b4c`, including Windows builds,
+  legacy runtime checks and the Studio suites. Rhino 7 host execution and Windows
+  interactive behavior remain unverified; this does not expand platform claims.
+
+Evidence is local under `artifacts/transparent-label-fix/`. Existing appearances
+saved by an older build are preserved, not guessed to be accidental. Reopen the
+unchanged author file to recover its original transparent groups. This private
+candidate is not a GitHub Release or a public Rhino Package Manager publication.
+
+## Opened-file defaults — 2026-11-27
+
+Private candidate **0.5.0-alpha.9.2** applies explicitly saved defaults to ordinary
+groups when a definition first attaches, preserving existing portable/legacy
+Margin styles. Shared appearance and startup rules now serve GH1 and GH2.
+
+- Reproduced the prior failure with a native `.gh` file containing an ordinary
+  author-styled group; it retained the author's fill and title styling despite
+  explicitly saved defaults. The same probe passes on the candidate.
+- Exact private Mac Rhino 8.37 GH1 candidate: **182 workflow checks**, **19 movement
+  checks**, **6 native canvas-event checks**, **9 already-open startup checks** and
+  **16 delayed-canvas startup checks** pass. Real SDK editor registration raises
+  CanvasCreated and applies defaults before an idle scan. The editor stays hidden.
+- Native coverage includes ordinary/custom/legacy/unreadable metadata, once-only
+  adoption, first copy before editing, independent copies, native drag, undo,
+  ungrouping, save/reopen, names, membership, outlines and unchanged source bytes.
+  Canvas events are raised through the native observer path; this does not claim
+  physical mouse gestures on the new candidate.
+- Light/dark native rendering is inspected for adopted ordinary groups alongside
+  preserved custom styles. Tests use disposable files and process-local settings.
+- **146 portable checks** pass on each of .NET 8 and .NET 10. Mac Rhino 7/8/9 GH1
+  and Rhino 9 GH2 compile with zero warnings/errors. Studio workflows, locale and
+  appearance synchronization, legacy transport and all 13 language browser checks
+  pass, including the updated defaults help at 900 x 600.
+- The production/help commit `7eddf1a` passed all four jobs in
+  [GitHub run 45879941883](https://github.com/esolace/margin/actions/runs/45879941883).
+  Subsequent changes extend native startup tests and document results.
+- Fresh standards/spec review is clear after adding and executing the native
+  delayed-canvas regression. GH2's native open/copy/defaults scripts are extended
+  but **not executed for this candidate**: the user's working Rhino 9 stays open
+  and untouched. Rhino 9 native, Windows interaction and Rhino 7 host execution
+  remain unverified; shared checks and builds do not replace them.
+
+Local evidence: `artifacts/opened-defaults/`. Candidate binaries were built from
+`7eddf1a`; later changes affect native test scripts and documentation only.
+This candidate is private and does not change the public alpha.9 release.
+
+## GH1 group duplication fix — 2026-11-26
+
+Private local candidate **0.5.0-alpha.9.1** fixes frame-only copies: clicking a
+native group frame or crossing its title now selects its contents for native
+Copy. Studio-created groups also keep their contents selected. Pasted groups
+have new members and can move independently, including nested groups.
+
+- Reproduced the alpha.9 failure using selection-limited `GH_DocumentIO.Copy`
+  with its local clipboard: the pasted frame referred to the original members.
+- Final Mac Rhino 8.37 candidate: **151 workflow checks**, including 88 checks
+  for same/cross-definition copies, nested groups, frame clicks, title crossing,
+  native drag/undo, Ctrl removal, Shift addition, individual window selection
+  and inversion. Existing save/reopen, rename, ungroup and outline checks pass.
+- **19 movement checks** and **6 canvas-event checks** pass. The event suite
+  raises actual native canvas events and confirms observer ordering; it does
+  not move the physical mouse or touch the system clipboard. Test documents,
+  settings and the hidden Rhino process are disposable and separate from work.
+- Shared portable suite: **124 checks** on each of .NET 8 and .NET 10.
+  Mac Rhino 8 GH1, Rhino 9 GH1 and Rhino 9 GH2 candidates compile cleanly.
+- The separate Rhino 9 test process exited before tests could execute while
+  the user's working Rhino 9 session remained open. Native verification of
+  this candidate in Rhino 9 awaits a later restart; no Rhino 9 pass is claimed.
+  GH2 behavior is unchanged. Windows interaction remains unverified.
+- Standards and behavior reviews found no remaining actionable findings after
+  fixing drag-selection snapshots and preserving individual Ctrl-window removal.
+
+The new regression boundaries are `tools/test_gh1_group_workflow.py` and
+`tools/test_gh1_group_selection_events.py`. Local evidence is under
+`artifacts/pasted-group-drag/`. This private candidate is not a public release.
+
 ## Multilingual native follow-up — 2026-11-16
 
 The fixed multilingual candidate (production code through `4e25736`) was tested

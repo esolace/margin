@@ -5,31 +5,44 @@ levels of evidence; none is a claim that every host configuration is supported.
 
 ## Copy/paste follow-up — 2026-12-01
 
-A renewed user report of groups failing to copy/paste or move remains **unresolved**:
-the reported case has not been reproduced in disposable definitions. No runtime
-patch was made solely on the strength of passing fixtures.
+The reported frozen pasted group has not been reproduced after restarting Rhino 9
+onto installed private **alpha.9.4** (assembly **0.5.0.13**). No speculative runtime
+patch was made. The cause of the earlier freeze remains unconfirmed.
 
-The native event suite now adds **216 checks per host** on the installed private
-alpha.9.4 assemblies in Mac Rhino 8 and Rhino 9: 24 combinations of named/unnamed,
-Margin/native rendering, Box/Blob/Rectangles outlines and same/cross-definition
-paste. It drives complete canvas mouse-down/move/up sequences, copying only what
-the frame click selected. It verifies both members are copied, new membership is
-independent, dragging moves each member once, originals stay still, move undo
-restores positions, and paste undo/redo restores the complete group. The previous
-movement helper manually propagated selection before dragging; that narrower
-check alone is insufficient evidence for this report.
+The native event suite adds **216 checks per host** on Mac Rhino 8 and Rhino 9:
+24 combinations of named/unnamed, Margin/native rendering,
+Box/Blob/Rectangles outlines and same/cross-definition paste. It drives complete
+canvas mouse-down/move/up sequences, copying only what the frame click selected.
+It verifies independent membership, dragging each member once, fixed originals,
+move undo and complete paste undo/redo. Ten additional Rhino 8 native-event cases
+cover immediate dragging without first deselecting. An isolated Rhino 9 test of
+a snapshot of the user's nested group also passes immediate and reselected drag.
+The previous narrower movement helper manually propagated selection; that helper
+alone is insufficient evidence for the reported problem.
 
-A negative control removes Margin's canvas observers and the new test fails at
-the first complete-group selection assertion. This demonstrates regression-test
-sensitivity; it is not a reproduction of the user's current session. Rhino 9
-uses isolated candidate assembly state and a disposable native canvas, without
-changing the working document or production runtime subscriptions.
+A negative control removes Margin's canvas observers and fails complete-group
+selection. This demonstrates test sensitivity, not reproduction of the reported
+freeze. The background Rhino 9 suite uses isolated candidate assembly state and
+a disposable canvas; it does not change production runtime subscriptions.
 
-Actual keyboard Copy/Paste in the disposable Rhino 8 window created two distinct
-groups, each with both members. Physical mouse-drag completion remains unverified:
-the computer-use drag tool returned `noWindowsAvailable`. Exact on-screen Rhino 9
-reproduction also remains pending. Local evidence is under
-`artifacts/paste-drag-followup/`.
+On-screen follow-up after restart: actual keyboard Copy/Paste of the nested group
+in a disposable copy of the class definition adds five objects (outer group,
+two label groups, curve and relay). A physical mouse drag moves both pasted
+members while the original positions remain unchanged. Clicking away, dragging
+again and keyboard Undo restores the copied members' prior positions. Keyboard
+paste into another definition also retains complete group membership. Further
+physical cross-file drag attempts were rejected by the computer-use tool with
+`noWindowsAvailable`, so cross-file movement retains native-event evidence only.
+These observations do not establish the cause of the earlier frozen session.
+
+The temporary Rhino 8 diagnostic harness had stopped group rendering, leaving
+native title bubbles while component labels stayed enabled. Group rendering was
+restored and visually checked. That harness state was not a shipped product
+change. A separate nested Rhino 8 fixture initially timed out and later reported
+a fixture API error; it is not counted as passed. Evidence is under
+`artifacts/paste-drag-followup/`, including `physical-rhino9-drag.json` and
+`physical-rhino9-reselect-crossfile.json`. Windows and Rhino 7 have no new physical
+mouse validation from this follow-up.
 
 ## Editable group titles — 2026-12-01
 

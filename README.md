@@ -11,7 +11,7 @@ No extra component is added to your definition.
 ## Install
 
 In Rhino 8.21 or newer (including Rhino 9), open **PackageManager**, enable **Include prereleases**, search for
-**Margin**, and install **0.5.0-alpha.9**. Save your work before restarting Rhino.
+**Margin**, and install **0.5.0-alpha.10**. Save your work before restarting Rhino.
 In GH1 or GH2, choose **Display → Margin → Open Studio…** and turn labels on.
 The label switch is saved automatically. It retains both ON and OFF across definitions, canvas recreation and Rhino restarts. Rendering errors can still pause a faulty overlay without changing that preference.
 
@@ -27,10 +27,14 @@ title, border and accents. **Apply to group** updates the selected group.
 **Use appearance for future groups** saves the default for new groups on this
 computer, including after restarting Rhino.
 
-Double-click a visible title to edit it. An unnamed Margin-styled group displays
-**Group**. Turn off **Show title** to hide the entire heading and reclaim its
-space. To bring it back, open Studio’s Groups tab, choose the group under
-**Edit group from this definition**, enable **Show title**, and click **Apply to group**.
+Double-click a visible title to edit it. Clear the name to leave the canvas
+heading empty; Studio still lists the unnamed group as **Group**. Typing a new
+name reveals its title. Turn off **Show title** to hide a named heading and reclaim
+its space; enable it in Studio to restore the same title.
+
+When you open someone else's definition, ordinary visible groups adopt your
+saved group defaults. Existing Margin styling stays intact, and fully transparent
+label groups stay transparent. Opening a file never automatically saves it.
 
 GH1 respects **Box**, **Blob**, **Rectangles** and **None**. GH2 keeps its native
 rectangular frame, draggable edge and group menu. Copies retain their own
@@ -62,7 +66,7 @@ Group names and personal preset names stay exactly as you entered them.
 | --- | --- | --- |
 | Rhino 8.21+ · Grasshopper 1 | Tested on Rhino 8.37 | Experimental |
 | Rhino 9 · Grasshopper 2 | Tested on Rhino 9.1 | Experimental |
-| Rhino 9 · Grasshopper 1 | Prior alpha.7 native coverage; current shared GH1 code tested in Rhino 8 | Experimental |
+| Rhino 9 · Grasshopper 1 | Tested on Rhino 9.1 | Experimental |
 
 The Rhino 8 package targets .NET 8 and the Rhino 8.21 SDK. Native testing uses
 Rhino 8.37.26307.15002 with its bundled .NET 10 runtime; older Rhino 8 builds

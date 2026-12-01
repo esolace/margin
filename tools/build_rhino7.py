@@ -11,7 +11,7 @@ import zipfile
 from build_gh2 import atomic_copy
 from build_release import ROOT, public_files
 
-VERSION = '0.5.0-alpha.9-rhino7.1'
+VERSION = '0.5.0-alpha.10-rhino7.1'
 DEPENDENCIES = {
     'Microsoft.Bcl.AsyncInterfaces', 'System.Buffers', 'System.Memory',
     'System.Numerics.Vectors', 'System.Runtime.CompilerServices.Unsafe',

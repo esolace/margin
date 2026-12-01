@@ -17,8 +17,8 @@ Windows can be cross-compiled on Mac; running it requires Windows Rhino.
 
 Set `MARGIN_DOTNET`, `MARGIN_NODE` or `MARGIN_YAK` for custom tool paths. For direct Mac builds,
 override `RhinoResources` if Rhino is not in `/Applications/Rhino 9.app`.
-For repeatable Rhino 9 minimum-version targeting, use the intended SDK: alpha.9
-Mac uses the installed 9.1.26314.9002 SDK, while Windows uses NuGet
+For repeatable Rhino 9 minimum-version targeting, use the intended SDK: alpha.10
+Mac uses the installed 9.1.26315.13002 SDK, while Windows uses NuGet
 9.0.26300.9401. A newer installed Mac SDK produces its corresponding Yak tag.
 For GH2-only development use `python3 tools/build_gh2.py --platform mac`.
 

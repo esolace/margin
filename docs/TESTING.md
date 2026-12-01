@@ -3,6 +3,33 @@
 This is a preview. Compilation, package checks and live-host testing are separate
 levels of evidence; none is a claim that every host configuration is supported.
 
+## Alpha.10 release verification — 2026-12-01
+
+Installed alpha.10 (GH1 assembly **0.5.0.14**) in a freshly restarted Mac
+Rhino 9 **9.1.26315.13002**. Actual computer-controlled mouse and keyboard checks
+now cover copying a complete group into a separate saved definition, immediately
+dragging the pasted group, deselecting and dragging it again, saving, reopening,
+and dragging the reopened copy. Native readback confirms both members move by
+the same distance, the source remains unchanged, and the destination's unrelated
+panel stays fixed. The saved copy retains its title, purple styling and two-member
+membership. This closes the cross-file physical drag gap described below.
+Evidence: `artifacts/alpha10/mouse-before-drag.json`, `mouse-after-drag.json`,
+`mouse-reopened.json` and `mouse-reopened-drag.json`.
+
+The installed Rhino 9 alpha.10 also passes **216 complete native-event copy/drag
+checks** across Box/Blob/Rectangles, named/blank, Margin/native and same/cross-file
+cases, including undo/redo. The exact Rhino 8 alpha.10 package passes the same
+216 checks in an isolated assembly context inside the live Rhino 8 host. Rhino 9
+passes 20 GH1 and 15 GH2 native title-editor/rename/save/reopen checks on the exact
+alpha.10 binaries; GH2 uses an isolated assembly context and disposable documents. The original frozen session's cause remains unknown;
+no additional runtime patch was justified by these passing reproductions.
+
+The localization browser regression was updated to match the approved blank-title
+behavior: changing language does not add a placeholder to an unnamed group.
+All 13 language workflows pass locally. Mac Rhino 8 and 9 packages and Windows
+Rhino 8 and 9 packages pass payload/source audits. Windows remains experimental;
+Rhino 7 remains unpublished pending native runtime validation.
+
 ## Copy/paste follow-up — 2026-12-01
 
 The reported frozen pasted group has not been reproduced after restarting Rhino 9

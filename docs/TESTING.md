@@ -44,6 +44,14 @@ a fixture API error; it is not counted as passed. Evidence is under
 `physical-rhino9-reselect-crossfile.json`. Windows and Rhino 7 have no new physical
 mouse validation from this follow-up.
 
+Cleanup note: when restoring an archived working definition, dispose all test
+clones before opening the recovery copy. In this session opening the recovery
+before disposing a clone with the same object identities removed label groups
+from the live recovery canvas. The saved recovery remained complete. Reopening
+it after the clones were disposed restored **102/102 objects**, with the document
+unmodified. Evidence: `recovery-restored.json`. The original class file was not
+overwritten. The exact external callback responsible was not identified.
+
 ## Editable group titles — 2026-12-01
 
 Private candidate **0.5.0-alpha.9.4** lets a native rename reveal a previously hidden
